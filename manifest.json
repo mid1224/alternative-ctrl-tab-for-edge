@@ -1,0 +1,20 @@
+{
+    "manifest_version": 3,
+    "name": "Atlternative Ctrl+Tab for Edge",
+    "version": "1.0",
+    "description": "Switches to the previously active tab using Ctrl+Tab, mimicking the behavior of Alt+Tab but for the browser only.",
+    "icons": {
+        "16": "images/icon_16x16.png",
+        "48": "images/icon_48x48.png",
+        "128": "images/icon_128x128.png"
+    },
+    "permissions": ["tabs"],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "commands": {
+        "switch-tab": {
+            "description": "Switches to the previously active tab"
+        }
+    }
+}
