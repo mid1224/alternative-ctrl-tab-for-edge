@@ -11,7 +11,7 @@ HOW TO USE:
 */
 
 chrome.developerPrivate.updateExtensionCommand({
-    extensionId: "dkbhcekbddodalgpmhkbekkjgdodenkj",
+    extensionId: "YOUR_EXTENSION_ID_HERE",
     commandName: "switch-tab",
     keybinding: "Ctrl+Tab"
 });
