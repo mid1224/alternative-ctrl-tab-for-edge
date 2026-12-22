@@ -8,7 +8,7 @@
         "48": "images/icon_48x48.png",
         "128": "images/icon_128x128.png"
     },
-    "permissions": ["tabs"],
+    "permissions": ["tabs", "storage"],
     "background": {
         "service_worker": "background.js"
     },

@@ -1,28 +1,50 @@
+const HISTORY_KEY = "tabHistory";
 let tabHistory = [];
+let historyQueue = chrome.storage.session.get(HISTORY_KEY).then((result) => {
+    if (Array.isArray(result[HISTORY_KEY])) {
+        tabHistory = result[HISTORY_KEY];
+    }
+});
+
+function enqueueHistoryTask(task) {
+    historyQueue = historyQueue.then(task).catch((error) => {
+        console.error("Failed to process tab history", error);
+    });
+}
 
 // Record tab history
 chrome.tabs.onActivated.addListener((info) => {
-    tabHistory = tabHistory.filter(id => id !== info.tabId); // Remove the tab if it's already in the history array
-
-    tabHistory.push(info.tabId); // Add the newly activated tab to the very end of the array
+    enqueueHistoryTask(async () => {
+        tabHistory = tabHistory.filter(id => id !== info.tabId);
+        tabHistory.push(info.tabId);
+        await chrome.storage.session.set({ [HISTORY_KEY]: tabHistory });
+    });
 });
 
 // Clean up history when a tab is closed
 chrome.tabs.onRemoved.addListener((tabId) => {
-    tabHistory = tabHistory.filter(id => id !== tabId); // Remove the tab if it's in the history array
+    enqueueHistoryTask(async () => {
+        tabHistory = tabHistory.filter(id => id !== tabId);
+        await chrome.storage.session.set({ [HISTORY_KEY]: tabHistory });
+    });
 });
 
 // Listen for the keyboard shortcut
 chrome.commands.onCommand.addListener((command) => {
-    if (command === "switch-tab" && tabHistory.length >= 2) 
-    {
-        // The current tab is at the end of the array (length - 1)
-        // The previously active tab is right before it (length - 2)
-        const prevTabId = tabHistory[tabHistory.length - 2];
-
-        // Switch to the previous tab
-        chrome.tabs.update(prevTabId, { active: true });
-
-        // When this is called, "Record tab history" above also gets called and moves this tab to the end of the history array.
+    if (command !== "switch-tab") {
+        return;
     }
+
+    enqueueHistoryTask(async () => {
+        if (tabHistory.length < 2) {
+            return;
+        }
+
+        const prevTabId = tabHistory[tabHistory.length - 2];
+        await chrome.tabs.update(prevTabId, { active: true });
+
+        tabHistory = tabHistory.filter(id => id !== prevTabId);
+        tabHistory.push(prevTabId);
+        await chrome.storage.session.set({ [HISTORY_KEY]: tabHistory });
+    });
 });
